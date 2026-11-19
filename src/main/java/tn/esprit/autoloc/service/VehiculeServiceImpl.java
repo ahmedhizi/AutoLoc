@@ -1,16 +1,31 @@
 package tn.esprit.autoloc.service;
 
 import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
+
+import java.util.Map;
 
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
 
-    public VehiculeServiceImpl(IVehiculeRepository repository) {
+    // Spring injecte tous les beans OffreStrategy : clé = nom du bean (STANDARD, WEEKEND, LONGUE_DUREE)
+    private final Map<String, OffreStrategy> offres;
+    private final IAgenceRepository agenceRepository;
+    private final IEquipementRepository equipementRepository;
+
+    public VehiculeServiceImpl(IVehiculeRepository repository, Map<String, OffreStrategy> offres , IAgenceRepository agenceRepository , IEquipementRepository equipementRepository) {
         super(repository);
+        this.offres = offres;
+        this.agenceRepository = agenceRepository;
+        this.equipementRepository = equipementRepository;
     }
 
     @Override
@@ -48,23 +63,34 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
 
     @Override
     public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
-
-        double tarifJournalier = vehicule.getTarifJournalier().doubleValue();
-
-        if (offre == VehiculeOffre.WEEKEND) {
-            tarifJournalier *= 0.80;
-
-        } else if (offre == VehiculeOffre.LONGUE_DUREE) {
-            tarifJournalier *= 0.75;
+        OffreStrategy strategie = offres.get(offre.name());
+        if (strategie == null) {
+            throw new IllegalArgumentException("Offre non supportée : " + offre);
         }
+        return strategie.calculerTotal(vehicule.getTarifJournalier().doubleValue(), nbJours);
+    }
 
-        double total = tarifJournalier * nbJours;
+    @Override
+    public Vehicule desaffecte(Long id) {
+        var vehicule = findById(id);
+        vehicule.setAgence(null);
+        return repository.save(vehicule);
+    }
 
-        if (offre == VehiculeOffre.LONGUE_DUREE && total > 2000) {
-            total *= 0.95;
-        }
+    @Override
+    public Vehicule affecte(Long id, Long idAgence) {
+        var vehicule = findById(id);
+        var agence = agenceRepository.findById(idAgence).orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence.toString()));;
+        vehicule.setAgence(agence);
+        return repository.save(vehicule);
+    }
 
-        return total;
+    @Override
+    public Equipement affecteEquipemment(Long id, Long idEquipement) {
+        var vehicule = findById(id);
+        var equipement = equipementRepository.findById(idEquipement).orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement.toString()));;
+        equipement.getVehicules().add(vehicule);
+        return equipementRepository.save(equipement);
     }
 
 }

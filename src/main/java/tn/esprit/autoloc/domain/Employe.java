@@ -29,4 +29,9 @@ public class Employe {
     @ManyToOne
     @JoinColumn(name = "agence_id")
     private Agence agence;
+
+    public void steAgence(Agence agence){
+        this.agence = agence;
+        agence.getEmployes().add(this);
+    }
 }

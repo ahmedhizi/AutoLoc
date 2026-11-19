@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
 
@@ -48,4 +49,19 @@ public class VehiculeController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) { service.deleteById(id); }
+
+    @PutMapping("/desaffecte/{id}")
+    public Vehicule desaffecte(@PathVariable Long id) {
+        return service.desaffecte(id);
+    }
+
+    @PutMapping("/affecte/{id}/{idAgence}")
+    public Vehicule affecte(@PathVariable Long id , @PathVariable Long idAgence) {
+        return service.affecte(id,idAgence);
+    }
+
+    @PutMapping("/{id}/equipement/{idEquipement}")
+    public Equipement affecteEquipement(@PathVariable Long id , @PathVariable Long idEquipement) {
+        return service.affecteEquipemment(id,idEquipement);
+    }
 }

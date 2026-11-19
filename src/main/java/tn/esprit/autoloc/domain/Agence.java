@@ -39,4 +39,10 @@ public class Agence {
     @OneToMany(mappedBy = "agence", fetch = FetchType.LAZY)
     @JsonIgnore
     private Set<Employe> employes;
+
+
+    public void addEmployee(Employe employe){
+        employes.add(employe);
+        employe.setAgence(this);
+    }
 }

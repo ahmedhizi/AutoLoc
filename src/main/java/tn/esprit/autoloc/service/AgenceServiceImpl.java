@@ -6,16 +6,23 @@ import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.io.Rapport;
+import tn.esprit.autoloc.io.RapportConsoleActif;
+import tn.esprit.autoloc.io.RapportFactory;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 @Service
 @Primary
+@RapportConsoleActif   // Decorator : l'en-tête sera affiché sur la console
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implements IAgenceService , IAgenceSimulation{
     private final IVehiculeService vehiculeService;
+    private final RapportFactory rapportFactory;
 
-    public AgenceServiceImpl(IAgenceRepository repository, IVehiculeService vehiculeService) {
+    public AgenceServiceImpl(IAgenceRepository repository, IVehiculeService vehiculeService,
+                             RapportFactory rapportFactory) {
         super(repository);
         this.vehiculeService = vehiculeService;
+        this.rapportFactory = rapportFactory;
     }
 
     @Override
@@ -51,10 +58,9 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
 
     @Override
     public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
-        StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append("Id: " + agence.getIdAgence()
-                + ", Nom: " + agence.getNom()
-                + ", Tel: " + agence.getTelephone() + "\n");
+        // Factory : le type de rapport dépend des annotations de cette classe
+        Rapport rapport = rapportFactory.creer(getClass());
+        rapport.entete(agence);
 
         double total = 0;
         if (agence.getVehicules() != null) {
@@ -63,7 +69,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
             }
         }
 
-        stringBuilder.append("Total : " + total + "\n");
-        return stringBuilder.toString();
+        rapport.total(total);
+        return rapport.contenu();
     }
 }
