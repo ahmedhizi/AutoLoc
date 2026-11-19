@@ -1,10 +1,10 @@
 package tn.esprit.autoloc.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
-import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -71,6 +71,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     }
 
     @Override
+    @Transactional
     public Vehicule desaffecte(Long id) {
         var vehicule = findById(id);
         vehicule.setAgence(null);
@@ -78,6 +79,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     }
 
     @Override
+    @Transactional
     public Vehicule affecte(Long id, Long idAgence) {
         var vehicule = findById(id);
         var agence = agenceRepository.findById(idAgence).orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence.toString()));;
@@ -86,11 +88,14 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     }
 
     @Override
-    public Equipement affecteEquipemment(Long id, Long idEquipement) {
+    @Transactional
+    public Vehicule affecteEquipemment(Long id, Long idEquipement) {
         var vehicule = findById(id);
-        var equipement = equipementRepository.findById(idEquipement).orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement.toString()));;
-        equipement.getVehicules().add(vehicule);
-        return equipementRepository.save(equipement);
+        var equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement.toString()));
+        // Vehicule est le côté PROPRIÉTAIRE (@JoinTable) : l'ajout se fait ici, pas sur Equipement
+        vehicule.getEquipements().add(equipement);
+        return repository.save(vehicule);
     }
 
 }
