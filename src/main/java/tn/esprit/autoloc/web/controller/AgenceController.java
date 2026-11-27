@@ -12,6 +12,8 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.service.IAgenceEmployes;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.service.IAgenceSimulation;
+import tn.esprit.autoloc.web.dto.AgenceDTO;
+import tn.esprit.autoloc.web.dto.AgenceMapper;
 
 import java.util.List;
 
@@ -26,6 +28,7 @@ public class AgenceController {
     private final IAgenceService agenceService;
     private final IAgenceSimulation simulation;
     private final IAgenceEmployes agenceEmployes;
+    private final AgenceMapper agenceMapper;
 
     @Operation(summary = "Lister les agences")
     @ApiResponse(responseCode = "200", description = "Liste des agences")
