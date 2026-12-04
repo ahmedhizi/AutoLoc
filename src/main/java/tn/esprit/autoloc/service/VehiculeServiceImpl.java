@@ -11,7 +11,9 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.util.List;
 import java.util.Map;
+
 
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
@@ -26,6 +28,10 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         this.offres = offres;
         this.agenceRepository = agenceRepository;
         this.equipementRepository = equipementRepository;
+    }
+
+    private IVehiculeRepository getRepository(){
+        return (IVehiculeRepository) repository;
     }
 
     @Override
@@ -96,6 +102,12 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         // Vehicule est le côté PROPRIÉTAIRE (@JoinTable) : l'ajout se fait ici, pas sur Equipement
         vehicule.getEquipements().add(equipement);
         return repository.save(vehicule);
+    }
+
+    @Override
+    public List<Vehicule> findByTarifMin(double tarif) {
+        return getRepository()
+                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
     }
 
 }

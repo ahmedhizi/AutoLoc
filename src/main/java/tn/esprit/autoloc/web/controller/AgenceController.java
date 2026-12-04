@@ -94,4 +94,14 @@ public class AgenceController {
         }
         return agenceMapper.toDTO(agenceEmployes.updateAvecEmployes(id, agence));
     }
+
+    @PostMapping("/findByNom")
+    public AgenceDTO findByNom(@RequestParam String nom) {
+        return agenceMapper.toDTO(agenceService.findByNom(nom));
+    }
+
+    @GetMapping("/rechercher-adresse")
+    public List<AgenceDTO> findByAdresse(@RequestParam String adresse) {
+        return agenceMapper.toDTOList(agenceService.findByAdresse(adresse));
+    }
 }

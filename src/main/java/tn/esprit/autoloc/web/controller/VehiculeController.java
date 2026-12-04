@@ -8,7 +8,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.web.dto.VehiculeMapper;
@@ -69,5 +68,12 @@ public class VehiculeController {
     @PutMapping("/{id}/equipement/{idEquipement}")
     public VehiculeDTO affecteEquipement(@PathVariable Long id, @PathVariable Long idEquipement) {
         return vehiculeMapper.toDTO(service.affecteEquipemment(id, idEquipement));
+    }
+
+    @PostMapping("/rechercher-tarif")
+    public List<VehiculeDTO> findByTarifMin(
+            @RequestParam double tarif) {
+
+        return vehiculeMapper.toDTOList(service.findByTarifMin(tarif));
     }
 }

@@ -70,6 +70,15 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return agence.getVehicules() != null && !agence.getVehicules().isEmpty();
     }
 
+    @Override
+    public Agence findByNom(String nom) {
+        return null;
+    }
+
+    @Override
+    public List<Agence> findByAdresse(String adresse) {
+        return List.of();
+    }
 
 
 }
